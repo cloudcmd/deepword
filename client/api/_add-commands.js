@@ -14,11 +14,7 @@ export default function _addCommands() {
     
     const run = (fn) => () => this.isKey() && fn();
     
-    const {
-        KeyE,
-        KeyG,
-        KeyS,
-    } = KeyCode;
+    const {KeyE, KeyG, KeyS} = KeyCode;
     
     const {CtrlCmd, WinCtrl} = KeyMod;
     

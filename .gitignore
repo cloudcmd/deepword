@@ -12,6 +12,5 @@ node_modules
 dist
 dist-dev
 coverage
-
 test-results
 playwright-report
