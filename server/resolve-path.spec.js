@@ -1,12 +1,10 @@
-import path, {dirname} from 'node:path';
+import path from 'node:path';
 import {promisify} from 'node:util';
-import {fileURLToPath} from 'node:url';
 import {tryToCatch} from 'try-to-catch';
 import test from 'supertape';
 import resolvePath from './resolve-path.js';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
+const __dirname = import.meta.dirname;
 
 test('resolve-path: args', async (t) => {
     const [e] = await tryToCatch(resolvePath);

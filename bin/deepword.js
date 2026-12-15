@@ -3,8 +3,6 @@
 import process from 'node:process';
 import fs from 'node:fs';
 import http from 'node:http';
-import {fileURLToPath} from 'node:url';
-import {dirname} from 'node:path';
 import info from '../package.json' with {
     type: 'json',
 };
@@ -12,8 +10,7 @@ import bin from '../json/bin.json' with {
     type: 'json',
 };
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
+const __dirname = import.meta.dirname;
 const [name] = process.argv.slice(2);
 
 if (!name)

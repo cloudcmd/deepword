@@ -1,8 +1,6 @@
-import path, {dirname} from 'node:path';
-import {fileURLToPath} from 'node:url';
+import path from 'node:path';
 import process from 'node:process';
 import {restafary} from 'restafary';
-import {restbox} from 'restbox';
 import {socketFile} from 'socket-file';
 import {Router} from 'express';
 import currify from 'currify';
@@ -11,13 +9,11 @@ import editFn from './edit.js';
 
 const {assign} = Object;
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
+const __dirname = import.meta.dirname;
 const isUndefined = (a) => typeof a === 'undefined';
 const DIR_ROOT = path.normalize(`${__dirname}/..`);
 const deepwordMiddleware = currify(_deepwordMiddleware);
 const optionsFn = currify(configFn);
-const restboxFn = currify(_restboxFn);
 const restafaryFn = currify(_restafaryFn);
 
 const isFn = (a) => typeof a === 'function';
@@ -39,12 +35,7 @@ export function deepword(options) {
     options = options || {};
     
     const router = Router();
-    const {
-        prefix = '/deepword',
-        dropbox,
-        dropboxToken,
-        root,
-    } = options;
+    const {prefix = '/deepword', root} = options;
     
     router
         .route(`${prefix}/*path`)
@@ -53,18 +44,8 @@ export function deepword(options) {
         .get(optionsFn(options))
         .get(monaco)
         .get(editFn)
-        .get(restboxFn({
-            root,
-            dropbox,
-            dropboxToken,
-        }))
         .get(restafaryFn(root))
         .get(staticFn)
-        .put(restboxFn({
-            root,
-            dropbox,
-            dropboxToken,
-        }))
         .put(restafaryFn(root));
     
     return router;
@@ -127,29 +108,6 @@ function configFn(o, req, res, next) {
             zip,
             online,
         });
-}
-
-function _restboxFn({root, dropbox, dropboxToken}, req, res, next) {
-    if (!dropbox)
-        return next();
-    
-    const {url} = req;
-    const prefix = '/api/v1';
-    const indexOf = url.indexOf.bind(url);
-    const not = (fn) => (a) => !fn(a);
-    
-    const is = [`/api/v1`].some(not(indexOf));
-    
-    if (!is)
-        return next();
-    
-    const middle = restbox({
-        prefix,
-        token: dropboxToken,
-        root: maybe(root),
-    });
-    
-    middle(req, res, next);
 }
 
 function _restafaryFn(root, req, res, next) {
